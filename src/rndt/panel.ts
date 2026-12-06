@@ -4167,7 +4167,23 @@ export class RndtPanel {
           ? tr("wms.mapCrs", "Not offered in EPSG:3857: asked in {{crs}}, the system the map is drawn in.", { crs })
           : tr("wms.redrawn", "Not offered in EPSG:3857: asked in {{crs}} and redrawn by GeoLibre.", { crs });
       };
-      const wanted = wantedLayer(record, service, caps.layers);
+      let wanted = wantedLayer(record, service, caps.layers);
+      if (!service.layerHint && !service.derivedFrom && record.type !== "service" && caps.layers.length > 1) {
+        // The search result can omit the online resource's name (#73).
+        try {
+          const iso = new DOMParser().parseFromString(await fetchText(this.app, record.xmlUrl), "application/xml");
+          for (const resource of Array.from(iso.getElementsByTagNameNS("*", "CI_OnlineResource"))) {
+            if (resource.parentElement?.localName !== "onLine") continue;
+            const url = resource.getElementsByTagNameNS("*", "URL")[0]?.textContent?.trim();
+            if (!url || !/^https?:\/\//i.test(url) || serviceBaseUrl(url) !== serviceBaseUrl(service.url)) continue;
+            const name = Array.from(resource.children).find((c) => c.localName === "name")?.textContent?.trim();
+            if (name && byName.has(name)) {
+              wanted = name;
+              break;
+            }
+          }
+        } catch { /* Optional metadata: keep the title match if unavailable. */ }
+      }
       const { list, controls, selected, nameOf, setOnMap } = this.layerList(
         caps.layers,
         wanted,

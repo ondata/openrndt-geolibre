@@ -215,7 +215,7 @@ describe("the panel driven as by hand (#58)", () => {
   const hits = (n: number) => `<wfs:FeatureCollection numberMatched="${n}" numberReturned="0"/>`;
   const features = JSON.stringify({ type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [13, 46] } }] });
 
-  async function mount(matched = 1) {
+  async function mount(matched = 1, response?: (url: string) => string | undefined) {
     vi.stubGlobal("fetch", async () => Promise.reject(new TypeError("Failed to fetch")));
     const requested: string[] = [];
     const host: RndtHost = {
@@ -225,6 +225,8 @@ describe("the panel driven as by hand (#58)", () => {
       getViewBounds: () => [12, 41, 13, 42],
       fetchArrayBuffer: vi.fn(async (url: string) => {
         requested.push(url);
+        const custom = response?.(url);
+        if (custom !== undefined) return encode(custom);
         if (url.includes("/rest/metadata/search")) return encode(fixture(/WFS|fvg/i.test(url) ? "search-alberi.json" : "search-services.json"));
         if (/service=WMS/i.test(url)) return encode(fixture("wms-piemonte-111.xml"));
         if (/RESULTTYPE=hits/i.test(url)) return encode(hits(matched));
@@ -266,6 +268,25 @@ describe("the panel driven as by hand (#58)", () => {
     expect(wms.loading).toBeUndefined();
     const result = openResult(id, opened.record.title, services);
     expect(result.next[0]).toMatch(new RegExp(`call add_layers with recordId "${id}", service ${wms.service}`));
+  });
+
+  it("prefers the ISO resource name over a matching WMS title in the panel and MCP (#73)", async () => {
+    const id = "arlst:2025-04-08T124633";
+    const endpoint = "https://servizigis.regione.emilia-romagna.it/wms/emg202305";
+    const name = "Merge_allagate_rapidmapping";
+    const title = "Aree allagate Rapid Mapping maggio 2023";
+    const { panel, container } = await mount(1, (url) => {
+      if (url.includes("/rest/metadata/search") && !url.includes("f=csw")) return JSON.stringify({ total: 1, results: [{ id, title, _source: { apiso_Type_s: "dataset", resources_nst: [{ url_type_s: "WMS", url_s: endpoint }] } }] });
+      if (url.endsWith("/xml")) return `<MD_Metadata><onLine><CI_OnlineResource><linkage><URL>${endpoint}</URL></linkage><name>${name}</name></CI_OnlineResource></onLine></MD_Metadata>`;
+      if (/service=WMS/i.test(url)) return fixture("wms-piemonte-111.xml").replace("<Name>Microzone</Name>", `<Name>${name}</Name>`).replaceAll("Citta&#39; di Torino - Microzone Censuarie", title);
+    });
+    await recordWith(panel, container, "WMS", title);
+    const opened = await panel.openRecord(id);
+    vi.unstubAllGlobals();
+    if ("error" in opened) throw new Error(opened.error);
+    const services = readDetail(opened.detail);
+    expect(services[0].layers.filter((l) => l.ticked).map((l) => l.name)).toEqual([name]);
+    expect(openResult(id, title, services).next[0]).toContain(`layers ["${name}"]`);
   });
 
   it("adds the WMS layer asked, not the one preselected, with the panel's message", async () => {

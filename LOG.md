@@ -1,5 +1,11 @@
 # LOG
 
+## 2026-12-06
+
+- Release 0.5.4: #73 verified on Desktop (search, preselection, MCP suggestion and WMS addition). ZIP 1,178,337 bytes, SHA-256 `a60cb99376d2a03954cf48e6696f36efb2107375c9a740599b1bb65eca34c771`.
+
+- #73: prefer the ISO online resource’s exact WMS layer name to a title match; regression covers the panel and MCP suggestion.
+
 ## 2026-11-08
 
 - **minimatch forced to 11.0.5** (#72, Dependabot #47, GHSA-g3hv-75wg-m249, medium): `overrides` in `package.json`, since `eslint` and `typescript-eslint` still ask for 10.x. Dev dependency only, not in the bundle. eslint (a probe with an unused variable is still caught), tsc, 600 tests and build pass. Drop the override when eslint moves to 11.
