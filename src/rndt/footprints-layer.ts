@@ -41,6 +41,8 @@ export class FootprintsLayer {
   /** Records whose footprint is hidden one by one; reset by `setData`. */
   private readonly hiddenIds = new Set<string>();
   private lastMove = 0;
+  /** A check of the order put off by the limit of one move per second (#74). */
+  private moveTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly unsubscribeTools: () => void;
   private readonly onStyleData = () => this.ensure();
   private readonly onClick = (event: MapLayerMouseEvent) => {
@@ -293,9 +295,16 @@ export class FootprintsLayer {
     const ours = LAYER_IDS;
     if (order.slice(-ours.length).join() === ours.join()) return;
     // At most one move per second, so the plugin never fights the host's own
-    // layer ordering in a loop of `styledata` events.
+    // layer ordering in a loop of `styledata` events. A move held back is
+    // tried again when the second is over: after a change of background the
+    // project's layers come back within it, and no event follows (#74).
+    clearTimeout(this.moveTimer);
     const now = Date.now();
-    if (now - this.lastMove < 1000) return;
+    const wait = this.lastMove + 1000 - now;
+    if (wait > 0) {
+      this.moveTimer = setTimeout(this.onStyleData, wait);
+      return;
+    }
     this.lastMove = now;
     for (const id of ours) map.moveLayer(id);
   }
@@ -396,6 +405,7 @@ export class FootprintsLayer {
     this.unsubscribeTools();
     this.closeMenu();
     this.hideTooltip();
+    clearTimeout(this.moveTimer);
     map.off("styledata", this.onStyleData);
     map.off("click", FILL_ID, this.onClick);
     map.off("mousemove", FILL_ID, this.onMove);

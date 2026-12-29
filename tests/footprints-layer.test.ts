@@ -65,6 +65,33 @@ describe("FootprintsLayer", () => {
     vi.restoreAllMocks();
   });
 
+  it("goes back on top of a layer added within a second of the last move, with no later event", () => {
+    vi.useFakeTimers();
+    try {
+      const map = fakeMap();
+      const layer = new FootprintsLayer(map as unknown as MapLibreMap, () => undefined);
+      layer.setData({ type: "FeatureCollection", features: [] });
+      // A new background: GeoLibre adds the project's layers back one by one.
+      map.order.push("wms");
+      map.fire("styledata");
+      expect(map.order.at(-1)).toBe("openrndt-geolibre-footprints-selected");
+      map.order.push("world-imagery");
+      map.fire("styledata");
+      expect(map.order.at(-1)).toBe("world-imagery");
+      vi.advanceTimersByTime(1000);
+      expect(map.order.at(-1)).toBe("openrndt-geolibre-footprints-selected");
+      // Removed while a check is waiting: nothing moves afterwards.
+      map.order.push("another");
+      map.fire("styledata");
+      const moves = map.moveLayer.mock.calls.length;
+      layer.remove();
+      vi.advanceTimersByTime(5000);
+      expect(map.moveLayer.mock.calls.length).toBe(moves);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("keeps hidden footprints hidden when the host turns the layers back on", () => {
     const map = fakeMap();
     const layer = new FootprintsLayer(map as unknown as MapLibreMap, () => undefined);
