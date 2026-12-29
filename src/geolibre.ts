@@ -32,8 +32,13 @@ let activePanel: RndtPanel | null = null;
 let fitWhenSettled: ((bbox: Bbox) => void) | null = null;
 /** The search of a project, given before the plugin is turned on. */
 let savedState: PanelState | null = null;
-/** The link already followed: GeoLibre gives its parameters again at every project it opens. */
+/**
+ * The link already followed, or the address the plugin wrote for the search
+ * shown: GeoLibre gives the parameters of the address again at every project it
+ * opens and at every change of background.
+ */
 let followedLink: string | null = null;
+const readLink = (params: URLSearchParams) => [linkSearchFrom(params), linkLayersFrom(params), linkViewFrom(params)] as const;
 /** Starts keeping the address on the search (#61), once; after a link has been applied, when there is one. */
 let startAddress: (() => void) | null = null;
 /**
@@ -142,7 +147,7 @@ export const plugin: Plugin = {
     // Opened from a link: the address waits for handleUrlParameters, or it
     // could be rewritten before GeoLibre hands the link to the plugin.
     let stopAddress: (() => void) | null = null;
-    startAddress = () => void (stopAddress ??= syncAddress(panel, host));
+    startAddress = () => void (stopAddress ??= syncAddress(panel, host, (ours) => void (followedLink = JSON.stringify(readLink(ours)))));
     const params = new URLSearchParams(location.search);
     if (!URL_PARAMETER_NAMES.some((name) => params.has(name))) startAddress();
     if (savedState) panel.restore(savedState);
@@ -164,16 +169,15 @@ export const plugin: Plugin = {
     };
   },
   handleUrlParameters(_app, params) {
-    const link = linkSearchFrom(params);
-    const layers = linkLayersFrom(params);
-    const view = linkViewFrom(params);
+    const asked = readLink(params);
+    const [link, layers, view] = asked;
     if ((!link && !layers.length && !view) || !activePanel) {
       startAddress?.();
       return;
     }
     // A link opens the app on a search, once: a project opened later brings
     // its own search, or none.
-    const key = JSON.stringify([link, layers, view]);
+    const key = JSON.stringify(asked);
     if (key === followedLink) {
       startAddress?.();
       return;

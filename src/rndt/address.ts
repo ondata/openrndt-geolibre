@@ -36,10 +36,10 @@ export function addressWithPlugin(href: string): string {
  * the address can be copied as it is. GeoLibre 3.5.0 writes the plugin's own
  * parameters through `setUrlParameters` and keeps `lat`, `lon`, `zoom` on the
  * map itself (#63); on older hosts the plugin replaces the history entry
- * itself: Back is unchanged. Returns the function that stops it and takes the
- * parameters out again.
+ * itself: Back is unchanged. `onWrite` is given the parameters written. Returns
+ * the function that stops it and takes the parameters out again.
  */
-export function syncAddress(panel: RndtPanel, app: RndtHost): () => void {
+export function syncAddress(panel: RndtPanel, app: RndtHost, onWrite?: (ours: URLSearchParams) => void): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const replace = (next: string) => {
     if (next !== location.href) history.replaceState(history.state, "", next);
@@ -53,6 +53,7 @@ export function syncAddress(panel: RndtPanel, app: RndtHost): () => void {
       if (!state && !fromPanel) return;
       if (app.setUrlParameters) {
         const ours = state ? new URL(shareUrl(state.form, state.recordId)).searchParams : new URLSearchParams();
+        onWrite?.(ours);
         app.setUrlParameters(new URLSearchParams([...ours].filter(([name]) => URL_PARAMETER_NAMES.includes(name))));
         replace(addressWithPlugin(location.href));
         return;
@@ -64,6 +65,7 @@ export function syncAddress(panel: RndtPanel, app: RndtHost): () => void {
         const view = map && center ? { lon: center.lng, lat: center.lat, zoom: map.getZoom() } : null;
         ours = new URL(shareUrl(state.form, state.recordId, view)).searchParams;
       }
+      if (ours) onWrite?.(ours);
       replace(ours ? addressWith(location.href, ours) : addressWithPlugin(addressWith(location.href, null)));
     }, 500);
   };
