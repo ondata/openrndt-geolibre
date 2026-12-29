@@ -21,6 +21,8 @@ sources:
 | `npm run build` | build `geolibre-plugin/dist/index.js` and `style.css` |
 | `npm run package:geolibre` | build, then write `geolibre-plugin/openrndt-geolibre-<version>.zip` |
 | `npm run build:geolibre:dev` | build the development copy in `geolibre-plugin-dev/`, see [The two copies of the plugin](two-copies.md) |
+| `npm run desktop:local` | build, and use the local copy in GeoLibre Desktop in place of the released plugin, see [Installing in GeoLibre Desktop](installing-in-desktop.md) |
+| `npm run desktop:official` | remove the local copy, back to the released plugin |
 | `npm test` | unit tests, no network |
 | `RUN_LIVE_TESTS=1 npx vitest --run tests/live.test.ts` | compare query totals with the live catalogue, and re-check the [reference services](reference-services.md) |
 | `npm run lint` | ESLint, no warnings allowed |

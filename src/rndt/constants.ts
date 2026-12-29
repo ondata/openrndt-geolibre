@@ -1,15 +1,17 @@
 /**
  * The development copy, built with `--mode dev`: its own id and name, so it
  * installs next to the copy from the registry. Every other name the plugin
- * registers under is derived from the id.
+ * registers under is derived from the id. The local copy (`--mode local-copy`) keeps
+ * the id, to take the place of the one from the registry: only its names tell.
  */
 const DEV_COPY = import.meta.env.MODE === "dev";
+const MARK = DEV_COPY ? " (dev)" : import.meta.env.MODE === "local-copy" ? " (local)" : "";
 
 /** Plugin id; must match the bundle's `plugin.json`. */
 export const PLUGIN_ID = DEV_COPY ? "openrndt-geolibre-dev" : "openrndt-geolibre";
-export const PLUGIN_NAME = DEV_COPY ? "RNDT catalogue (dev)" : "RNDT catalogue";
+export const PLUGIN_NAME = `RNDT catalogue${MARK}`;
 /** Title of the panel and label of the toolbar menu. */
-export const PLUGIN_LABEL = DEV_COPY ? "RNDT (dev)" : "RNDT";
+export const PLUGIN_LABEL = `RNDT${MARK}`;
 export const PLUGIN_VERSION = "0.5.6";
 
 /** Right-panel id, unique across plugins. */
