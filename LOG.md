@@ -2,6 +2,7 @@
 
 ## 2026-12-29
 
+- **0.5.5 is in the registry**: [opengeos/geolibre-plugins#166](https://github.com/opengeos/geolibre-plugins/pull/166) merged by aborruso at 09:10 UTC; at 09:15 `plugins.geolibre.app` serves 0.5.5, `index.js` identical to the release. Tried on the preview: search and results stay after two changes of background with the plugin on from the menu. Turned on only by a link parameter, GeoLibre switches it off at the change: covered by opengeos/GeoLibre#4406.
 - **Release 0.5.5**: changing the background no longer empties the panel (#75) nor leaves the footprints under other layers (#74). Zip 1,178,665 bytes, sha256 `233996e914d89e82088351f87e99fafc7ee4484a3fab00609cfd8383154c7055`. Minimum GeoLibre unchanged (3.4.0). Tried before on web.geolibre.app 3.16.0 with the dev copy.
 - **Footprints back on top after a change of background** (#74): a move held back by the one-per-second limit is tried again when the second is over; before, the project's layers added back by GeoLibre stayed above. Test failed before the fix; tried on the web with World Imagery on top.
 - **The search stays when the background changes** (#75): GeoLibre restores the project's state after each new style, which emptied the panel; the one restore that comes within a second of `style.load` is now ignored. A workaround until GeoLibre is fixed (opengeos/GeoLibre#4405).
