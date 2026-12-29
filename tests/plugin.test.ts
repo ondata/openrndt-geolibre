@@ -2258,6 +2258,34 @@ describe("search from a link (?rndt=, ?rndtBbox=)", () => {
     plugin.deactivate(host);
   });
 
+  it("does not follow the address it wrote itself: Map view stays, no second search", async () => {
+    const ctx = createHost(() => fixture("search-services.json"));
+    const written: URLSearchParams[] = [];
+    ctx.host.setUrlParameters = (params) => void written.push(params);
+    plugin.activate(ctx.host);
+    const container = document.createElement("div");
+    document.body.append(container);
+    ctx.getPanel()!.render(container);
+    // GeoLibre opened by hand, or on a link that only turns the plugin on.
+    await handle(ctx.host, "plugin=openrndt-geolibre");
+    container.querySelector<HTMLInputElement>('input[name="text"]')!.value = "indirizzo proprio";
+    container.querySelector<HTMLFormElement>("form.ordt-form")!.requestSubmit();
+    await vi.waitFor(() => expect(written.at(-1)?.get("rndt")).toBe("indirizzo proprio"));
+    expect(written.at(-1)!.get("rndtBbox")).toBe("12,41,13,42");
+    const searches = ctx.requested.length;
+
+    // A change of background, or a project opened: GeoLibre hands over the address again.
+    await handle(ctx.host, `plugin=openrndt-geolibre&${written.at(-1)}`);
+    await flush();
+    expect(container.querySelector<HTMLSelectElement>('select[name="where"]')!.value).toBe("view");
+    expect(ctx.requested).toHaveLength(searches);
+    // Another link is still followed.
+    await handle(ctx.host, "rndt=un+link+diverso");
+    await flush();
+    expect(ctx.requested.length).toBeGreaterThan(searches);
+    plugin.deactivate(ctx.host);
+  });
+
   it("does nothing with no value, or with the plugin off", async () => {
     const { host, requested } = await mountPanel(() => "{}");
     await handle(host, "rndt");
