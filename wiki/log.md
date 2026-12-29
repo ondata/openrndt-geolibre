@@ -1,5 +1,8 @@
 # Update Log
 
+## 2026-12-29
+* **Update**: [Testing in GeoLibre web](development/testing-in-geolibre-web.md): a driven browser with a window, from WSL.
+
 ## 2026-11-08
 * **Update**: [Search query](reference/search-query.md): an INSPIRE theme is searched under every spelling in the catalogue (#71).
 

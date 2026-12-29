@@ -43,6 +43,30 @@ Each of these looked like a defect of the plugin and was not.[^log]
 | The catalogue answers HTTP 500 | geodati.gov.it refuses a `HeadlessChrome` user agent | set a plain Chrome user agent |
 | A development build of GeoLibre hides CORS failures | its dev server proxies requests | only a production build behaves like the public site |
 
+# A driven browser with a window, from WSL
+
+The map needs WebGL, so a browser with a window is more reliable than a headless one. The example uses [agent-browser](https://github.com/vercel-labs/agent-browser) from WSL2, with an X server on Windows that listens on port 6000 and accepts connections from WSL.
+
+```bash
+# with the default NAT network, the X server is at the address of the Windows gateway
+export DISPLAY=$(ip route | awk '/default/{print $3; exit}'):0.0
+export AGENT_BROWSER_SESSION=rndt
+
+agent-browser close
+agent-browser open "https://web.geolibre.app/" --headed \
+  --executable-path /usr/bin/google-chrome \
+  --args "--enable-unsafe-swiftshader,--ignore-gpu-blocklist,--disable-features=LocalNetworkAccessChecks"
+
+agent-browser console                                   # warnings, such as a plugin held back
+agent-browser eval 'document.body.innerText.slice(0,600)'
+agent-browser screenshot page.png
+agent-browser close
+```
+
+* `--executable-path` opens the installed Google Chrome. Without it agent-browser uses its own Chrome for Testing, with a fixed banner at the top.
+* Close the session first: a browser already open ignores `--headed` and `--args`.
+* With no `--profile` each session starts from an empty profile, which is how a first-time visitor sees a link.
+
 # Reading a saved project
 
 GeoLibre web saves a project as a download. To check what the plugin wrote, look at `plugins.settings["openrndt-geolibre"]` in the file: see [Project state](../reference/project-state.md).
