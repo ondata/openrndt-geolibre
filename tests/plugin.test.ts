@@ -776,7 +776,7 @@ describe("map view when the plugin is turned on", () => {
     const ctx = createHost(() => "{}");
     ctx.host.getViewBounds = () => [-203.3, -16.3, 3.3, 83.1];
     let onResize = () => {};
-    const map = { on: (_: string, f: () => void) => (onResize = f), off: vi.fn() };
+    const map = { on: (event: string, f: () => void) => void (event === "resize" && (onResize = f)), off: vi.fn() };
     ctx.host.getMap = () => map as never;
     plugin.activate(ctx.host);
     const fit = vi.mocked(ctx.host.fitBounds!);
@@ -2483,6 +2483,53 @@ describe("search saved in the project (getProjectState, applyProjectState)", () 
     expect(container.querySelector(".ordt-status")!.textContent).toMatch(/^Search the Italian national catalogue/);
     expect(plugin.getProjectState!()).toBeUndefined();
     plugin.deactivate(host);
+  });
+
+  it("keeps the search when GeoLibre restores the project after a change of background (#75)", async () => {
+    const handlers: Record<string, (() => void)[]> = {};
+    const map = {
+      on: (event: string, ...rest: unknown[]) => void (handlers[event] ??= []).push(rest.at(-1) as () => void),
+      off: (event: string, ...rest: unknown[]) => void (handlers[event] = (handlers[event] ?? []).filter((f) => f !== rest.at(-1))),
+      getSource: () => ({ setData: () => undefined }),
+      getLayer: () => undefined,
+      addLayer: () => undefined,
+      removeSource: () => undefined,
+      getLayersOrder: () => [],
+      moveLayer: () => undefined,
+      getCanvas: () => ({ style: {} }),
+    };
+    const ctx = createHost(() => fixture("search-services.json"));
+    ctx.host.getMap = () => map as never;
+    plugin.activate(ctx.host);
+    const container = render(ctx);
+    await submit(container, "catasto");
+    const results = () => container.querySelectorAll(".ordt-result").length;
+    expect(results()).toBe(5);
+
+    const now = vi.spyOn(Date, "now");
+    const start = Date.now();
+    handlers["style.load"].forEach((fn) => fn());
+    now.mockReturnValue(start + 100);
+    plugin.applyProjectState!(ctx.host, undefined);
+    expect(results()).toBe(5);
+    // Nor does the search stored earlier in the project replace the one shown.
+    handlers["style.load"].forEach((fn) => fn());
+    plugin.applyProjectState!(ctx.host, { v: 1, form: { text: "ortofoto" }, start: 1, recordId: null });
+    expect(container.querySelector<HTMLInputElement>('input[name="text"]')!.value).toBe("catasto");
+
+    // One restore per style: the next one is a project being opened.
+    plugin.applyProjectState!(ctx.host, undefined);
+    expect(results()).toBe(0);
+
+    // A host that sends no restore after a style: a project opened later is followed.
+    await submit(container, "catasto");
+    handlers["style.load"].forEach((fn) => fn());
+    now.mockReturnValue(start + 10_000);
+    plugin.applyProjectState!(ctx.host, undefined);
+    expect(results()).toBe(0);
+    now.mockRestore();
+    plugin.deactivate(ctx.host);
+    expect(handlers["style.load"]).toHaveLength(0);
   });
 
   it("drops a state kept for later when a project without a search follows", () => {

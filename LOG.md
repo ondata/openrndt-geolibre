@@ -1,5 +1,11 @@
 # LOG
 
+## 2026-12-29
+
+- **Footprints back on top after a change of background** (#74): a move held back by the one-per-second limit is tried again when the second is over; before, the project's layers added back by GeoLibre stayed above. Test failed before the fix. Not released.
+- **The search stays when the background changes** (#75): GeoLibre restores the project's state after each new style, which emptied the panel; the one restore that comes within a second of `style.load` is now ignored. A workaround until GeoLibre is fixed (opengeos/GeoLibre#4405). Not released.
+- **0.5.4 tried on GeoLibre 3.16.0**: Desktop through Live MCP (search, footprints, WMS, WFS with the 10,000 question: fine). Two GeoLibre defects: a registry plugin with an `assistant` block is held back on its first install, so `?plugin=` links do not open it ([opengeos/GeoLibre#4403](https://github.com/opengeos/GeoLibre/issues/4403)); changing the background empties the panel ([opengeos/GeoLibre#4405](https://github.com/opengeos/GeoLibre/issues/4405)). PRs open for both: opengeos/GeoLibre#4404, opengeos/GeoLibre#4406.
+
 ## 2026-12-06
 
 - Release 0.5.4: #73 verified on Desktop (search, preselection, MCP suggestion and WMS addition). ZIP 1,178,337 bytes, SHA-256 `a60cb99376d2a03954cf48e6696f36efb2107375c9a740599b1bb65eca34c771`.

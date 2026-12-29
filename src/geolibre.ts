@@ -36,6 +36,21 @@ let savedState: PanelState | null = null;
 let followedLink: string | null = null;
 /** Starts keeping the address on the search (#61), once; after a link has been applied, when there is one. */
 let startAddress: (() => void) | null = null;
+/**
+ * When the map loaded a style, until the restore that follows it. GeoLibre
+ * restores the project's state again after a change of background, which would
+ * empty the panel or bring back an older search (#75). At a project load the
+ * restore comes before the project's background, so it is still followed.
+ */
+let styleLoadedAt: number | null = null;
+const STYLE_RESTORE_MS = 1000;
+
+/** True for the one restore that comes right after a style, with the panel already on. */
+function followsStyleLoad(): boolean {
+  const at = styleLoadedAt;
+  styleLoadedAt = null;
+  return !!activePanel && at !== null && Date.now() - at < STYLE_RESTORE_MS;
+}
 
 export const plugin: Plugin = {
   id: PLUGIN_ID,
@@ -121,6 +136,9 @@ export const plugin: Plugin = {
     if (view && !onItaly) fit(ITALY_BBOX);
     activePanel = panel;
     fitWhenSettled = fit;
+    const styledMap = host.getMap?.();
+    const onStyleLoad = () => void (styleLoadedAt = Date.now());
+    styledMap?.on?.("style.load", onStyleLoad);
     // Opened from a link: the address waits for handleUrlParameters, or it
     // could be rewritten before GeoLibre hands the link to the plugin.
     let stopAddress: (() => void) | null = null;
@@ -131,6 +149,8 @@ export const plugin: Plugin = {
     savedState = null;
     disposePanel = () => {
       cancelMove();
+      styledMap?.off?.("style.load", onStyleLoad);
+      styleLoadedAt = null;
       stopLanguage();
       stopAddress?.();
       startAddress = null;
@@ -174,6 +194,7 @@ export const plugin: Plugin = {
     return (activePanel ? activePanel.projectState() : savedState) ?? undefined;
   },
   applyProjectState(_app, state) {
+    if (followsStyleLoad()) return false;
     if (state === undefined) {
       savedState = null;
       activePanel?.reset();
