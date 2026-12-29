@@ -16,6 +16,8 @@ sources:
     title: LOG, 2026-10-03
 ---
 
+To try a change in GeoLibre Desktop one copy is enough: [Installing in GeoLibre Desktop](installing-in-desktop.md), `npm run desktop:local`. The development copy below is for a comparison side by side; remove it afterwards, since both copies declare the same URL parameters and GeoLibre gives them to one only.
+
 # Which is which
 
 | | Plugin from the registry | Development copy |
@@ -37,29 +39,21 @@ Two bundles with the same id cannot be installed together, one replaces the othe
 
 # Rules
 
-- The plugin from the registry is never copied by hand into the plugins folder: it is installed and updated from Manage Plugins only, so it is what users get.
-- The development copy is the only hand install.
+- The plugin from the registry is installed and updated from Manage Plugins only, so it is what users get.
+- Hand installs are the local copy, named "(local)", and the development copy, named "(dev)". Neither stays after the test.
 - One copy turned on at a time. Both can stay installed.
 - `geolibre-plugin/` holds the build with the real id, for releases; a development build never touches it.[^vite]
 
 # The cycle
 
 1. Change the code, run the tests: [Build and test](build-and-test.md).
-2. Build and install the development copy (below), restart GeoLibre Desktop, turn on **RNDT catalogue (dev)** and try the change.
+2. `npm run desktop:local`, restart GeoLibre Desktop, turn on **RNDT catalogue (local)** and try the change; `npm run desktop:official` when done.
 3. Release: [Release in the repository](release.md), then [Release in the registry](registry-release.md).
 4. When the registry has the new version, update **RNDT catalogue** from Manage Plugins and try it once more there, as a user would.
 
 # Install the development copy
 
-GeoLibre Desktop on Windows, building in WSL:
-
-```bash
-npm run build:geolibre:dev
-P=/mnt/c/Users/<user>/AppData/Roaming/org.geolibre.desktop/plugins
-GEOLIBRE_PLUGINS_DIR="$P" node scripts/install-geolibre-plugin.mjs --bundle geolibre-plugin-dev
-```
-
-On the system GeoLibre runs on, `npm run install:geolibre:dev` does both steps. Then restart GeoLibre Desktop: plugins in that folder are read at startup. The other systems' folders: [Installing in GeoLibre Desktop](installing-in-desktop.md).
+`npm run install:geolibre:dev` builds and installs it, also from WSL for a GeoLibre on Windows. Then restart GeoLibre Desktop: plugins in that folder are read at startup. The other systems' folders: [Installing in GeoLibre Desktop](installing-in-desktop.md).
 
 In the web version: serve `geolibre-plugin-dev/` from localhost and add the address of its `plugin.json`, as in [Testing in GeoLibre web](testing-in-geolibre-web.md).
 
@@ -67,7 +61,7 @@ In the web version: serve `geolibre-plugin-dev/` from localhost and add the addr
 
 | To try | Copy |
 |---|---|
-| a change not released yet | development |
+| a change not released yet | local, or development for a comparison |
 | the [search saved in a project](../reference/project-state.md), as users get it | registry |
 | a link with [URL parameters](../reference/url-parameters.md) | either, with the other one not installed or the result read with care |
 | a released version, before telling anybody | registry |

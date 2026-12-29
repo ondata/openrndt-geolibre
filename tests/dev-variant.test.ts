@@ -47,4 +47,16 @@ describe("development copy of the plugin", () => {
       errorLog: "openrndt-geolibre-dev:error-log",
     });
   });
+
+  it("keeps the official id, and says it in its names, in the local copy (#78)", async () => {
+    expect(await namesIn("local-copy")).toEqual({
+      id: "openrndt-geolibre",
+      name: "RNDT catalogue (local)",
+      label: "RNDT (local)",
+      panel: "openrndt-geolibre-search",
+      source: "openrndt-geolibre-footprints",
+      settings: "openrndt-geolibre:settings",
+      errorLog: "openrndt-geolibre:error-log",
+    });
+  });
 });

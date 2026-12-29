@@ -10,7 +10,22 @@ sources:
     title: README before 2026-10-05, "Try it" and "Development"
 ---
 
-# Steps
+# In place of the released plugin
+
+To try a change before a release, with one plugin at a time (#78):
+
+```bash
+npm run desktop:local      # build, and use the local copy
+npm run desktop:official   # remove it, back to the released plugin
+```
+
+Restart GeoLibre Desktop after each. The copy does not follow the source: after another change, run `desktop:local` and restart again. The local copy has the official id and is listed as **RNDT catalogue (local)**. The plugin installed from Manage Plugins stays installed: GeoLibre registers the plugins folder first and keeps the first of two plugins with the same id, so while the local copy is there Diagnostics has a warning, "Skipped external plugin archive … already loaded from …". That is expected. Links with `rndt…` parameters, settings and the search saved in a project go to the local copy.
+
+Turn it on from the Plugins menu: GeoLibre Desktop 3.17.0 does not read the `assistant` field of a plugin in the folder, so an agent cannot turn it on ("Plugin unavailable for assistant activation"). Once it is on, its tools work as usual.
+
+From WSL the commands use the plugins folder of the GeoLibre installed on Windows, when there is one. `GEOLIBRE_PLUGINS_DIR` sets another folder.
+
+# By hand
 
 1. `npm run build`.
 2. Copy `geolibre-plugin/plugin.json` and `geolibre-plugin/dist/` into a folder named `openrndt-geolibre` inside GeoLibre's plugins folder.
@@ -23,18 +38,11 @@ sources:
 | macOS | `~/Library/Application Support/org.geolibre.desktop/plugins/` |
 | Linux | `~/.local/share/org.geolibre.desktop/plugins/` |
 
-Building in WSL for a GeoLibre on Windows:
-
-```bash
-P=/mnt/c/Users/<user>/AppData/Roaming/org.geolibre.desktop/plugins/openrndt-geolibre
-mkdir -p "$P" && cp -r geolibre-plugin/plugin.json geolibre-plugin/dist "$P"/
-```
-
-`npm run install:geolibre` copies to the plugins folder of the system the command runs on: in WSL that is the Linux one, which a GeoLibre installed on Windows does not read.
+`npm run install:geolibre` does the build and the copy, in the same folder as the commands above.
 
 # With the plugin from the registry installed
 
-The steps above put the local build in the place of the plugin installed from Manage Plugins: the two have the same id. To keep both, install the development copy: [The two copies of the plugin](two-copies.md).
+The local build takes the place of the plugin installed from Manage Plugins: the two have the same id. To see both side by side, install the development copy: [The two copies of the plugin](two-copies.md).
 
 # Where to look when something fails
 

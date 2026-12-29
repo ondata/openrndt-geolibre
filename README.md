@@ -116,7 +116,20 @@ npm test
 npm run lint
 ```
 
-How to try a build in GeoLibre Desktop and web, the layout of the source, and the release steps (here and in the plugin registry) are in the wiki, under [Development](wiki/development/index.md).
+### Try a change in GeoLibre Desktop
+
+The plugin installed from the registry stays installed; a local copy takes its place for as long as you need it.
+
+1. `npm run desktop:local` builds the working tree and copies it into GeoLibre.
+2. Restart GeoLibre Desktop and turn on **RNDT catalogue (local)** from the Plugins menu.
+3. After another change, run the same command and restart again: the copy does not follow the source by itself.
+4. `npm run desktop:official` removes the copy. Restart, and the released plugin is back.
+
+While the local copy is there, Diagnostics says that the released plugin was skipped because its id is already loaded: that is expected. The details, also from WSL, are in [Installing in GeoLibre Desktop](wiki/development/installing-in-desktop.md).
+
+### More
+
+How to try a build in GeoLibre web, the layout of the source, and the release steps (here and in the plugin registry) are in the wiki, under [Development](wiki/development/index.md).
 
 ## License
 

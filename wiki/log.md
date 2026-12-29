@@ -1,6 +1,7 @@
 # Update Log
 
 ## 2026-12-29
+* **Update**: [Installing in GeoLibre Desktop](development/installing-in-desktop.md) and [The two copies of the plugin](development/two-copies.md): a local copy that takes the place of the released plugin (#78).
 * **Update**: [Testing in GeoLibre web](development/testing-in-geolibre-web.md): a driven browser with a window, from WSL.
 
 ## 2026-11-08
