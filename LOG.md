@@ -2,6 +2,7 @@
 
 ## 2026-12-29
 
+- **Registry plugins with an `assistant` block load on their first install in GeoLibre**: [opengeos/GeoLibre#4404](https://github.com/opengeos/GeoLibre/pull/4404) merged at 15:23 UTC, #4403 closed; in the release after 3.16.0. Follow-up asked by giswqs, the acceptance kept in memory: [opengeos/GeoLibre#4409](https://github.com/opengeos/GeoLibre/pull/4409), open.
 - **GeoLibre keeps the plugins' live state on a change of background**: [opengeos/GeoLibre#4406](https://github.com/opengeos/GeoLibre/pull/4406) merged by giswqs at 10:39 UTC, with a commit of theirs that also covers plugins the project stores nothing for; #4405 closed. In the release after 3.16.0; the workaround of #75 stays until then.
 - **0.5.5 is in the registry**: [opengeos/geolibre-plugins#166](https://github.com/opengeos/geolibre-plugins/pull/166) merged by aborruso at 09:10 UTC; at 09:15 `plugins.geolibre.app` serves 0.5.5, `index.js` identical to the release. Tried on the preview: search and results stay after two changes of background with the plugin on from the menu. Turned on only by a link parameter, GeoLibre switches it off at the change: covered by opengeos/GeoLibre#4406.
 - **Release 0.5.5**: changing the background no longer empties the panel (#75) nor leaves the footprints under other layers (#74). Zip 1,178,665 bytes, sha256 `233996e914d89e82088351f87e99fafc7ee4484a3fab00609cfd8383154c7055`. Minimum GeoLibre unchanged (3.4.0). Tried before on web.geolibre.app 3.16.0 with the dev copy.
