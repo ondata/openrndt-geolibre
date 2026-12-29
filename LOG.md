@@ -2,6 +2,7 @@
 
 ## 2026-12-29
 
+- **0.5.6 is in the registry**: [opengeos/geolibre-plugins#168](https://github.com/opengeos/geolibre-plugins/pull/168) merged at 17:31 UTC; `plugins.geolibre.app` serves 0.5.6, `index.js` identical to the release. Tried on the preview: "Map view" stays after two changes of background.
 - **Release 0.5.6**: "Map view" stays the search area when the background changes (#76). Zip 1,178,732 bytes, sha256 `bffc09ff88ad63551bdc4b327a4f3c5a95ce52751289a56feb171c010146dabe`. Minimum GeoLibre unchanged (3.4.0).
 - **"Map view" stays when the background changes** (#76): GeoLibre hands the page's address to the plugin again after each new style, and the plugin took the address it had written itself for a new link, whose area is always a box. That address now counts as already followed. Test failed before the fix; tried on web.geolibre.app with the dev copy, two changes of background. Released in 0.5.6.
 - **`?plugin=openrndt-geolibre` tried on web.geolibre.app after the release of GeoLibre 3.17.0**, empty Chrome profile: the plugin is installed and opens after "Trust and load", pin `v2:`, Diagnostics 0, still on after a reload and a change of background.
