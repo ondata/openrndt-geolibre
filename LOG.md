@@ -1,5 +1,9 @@
 # LOG
 
+## 2026-12-30
+
+- **GeoLibre Desktop keeps `assistant` and `engines` of a plugin in the folder**: [opengeos/GeoLibre#4415](https://github.com/opengeos/GeoLibre/pull/4415) merged on 2026-12-29 at 19:02 UTC, #4414 closed; in the release after 3.17.0. From then on an agent can turn on "RNDT catalogue (local)".
+
 ## 2026-12-29
 
 - **A local build in place of the released plugin in GeoLibre Desktop** (#78): `npm run desktop:local` installs the build with the official id, named "(local)"; `npm run desktop:official` removes it. From WSL the scripts find the plugins folder on Windows. The `-dev` copy stays for comparisons. Tried on GeoLibre Desktop 3.17.0, there and back.
