@@ -69,6 +69,9 @@ async function mountPanel(responses: (url: string) => string) {
   return { ...ctx, container, cleanup };
 }
 
+// A plugin left on keeps its 500 ms address timer, which would run during a later test.
+afterEach(() => plugin.deactivate({} as RndtHost));
+
 describe("plugin manifest", () => {
   it("matches plugin.json (GeoLibre refuses a mismatch)", () => {
     const manifest = JSON.parse(readFileSync(join(__dirname, "..", "geolibre-plugin", "plugin.json"), "utf8"));
@@ -392,6 +395,8 @@ describe("RNDT panel", () => {
       getLayersOrder: () => [...order],
       moveLayer: () => undefined,
       setFilter: () => undefined,
+      removeLayer: () => undefined,
+      removeSource: () => undefined,
       setLayoutProperty: vi.fn(),
       getCanvas: () => ({ style: {} }),
     };
