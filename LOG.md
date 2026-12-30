@@ -3,7 +3,7 @@
 ## 2026-12-30
 
 - **Tests no longer fail at random with `jsdom` 31** (#84): tests that left the plugin on kept its 500 ms address timer, which ran during a later test (`map?.getCenter is not a function`). The plugin is now turned off after each test. Reproduced every time with a 600 ms pause between tests, gone after the fix. No change to the plugin.
-- **`proj4` 2.23.1, `typescript-eslint` 8.77.0, `eslint` 10.17.0** (#85, #87, #88): development tools only. 605 tests pass. No release.
+- **`proj4` 2.23.1, `prettier` 3.10.3, `typescript-eslint` 8.77.0, `eslint` 10.17.0** (#85-#88): development tools only. 605 tests pass. No release.
 - **Dependabot checks `npm`, `parse5` 8.1.1 and `semver` 7.8.6** (#83): the configuration asked for `docker`, `pip` and `github-actions`, which the repository does not use. The two packages are development tools; `npm audit` now reports 0. 605 tests pass, the built plugin is identical. No release.
 - **`vite` 8.3.7, `cross-spawn` 7.1.2, `minimatch` 11.0.31** (#82): seven Dependabot alerts on development tools (49-54, 57), none in the bundle. 605 tests pass; the built `index.js` differs in one equivalent expression. No release.
 - **A `?plugin=` link offers the update of an installed plugin held back by a new version**: [opengeos/GeoLibre#4458](https://github.com/opengeos/GeoLibre/pull/4458) merged at 11:20 UTC, #4457 closed; in the release after 3.17.0. Until now such a link opened only the map, with the reason in Diagnostics. Tried with the real registry and a simulated 0.5.3: after **Update and load** the panel opens with the search of the link.
