@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+- **Dependabot checks `npm`, `parse5` 8.1.1 and `semver` 7.8.6** (#83): the configuration asked for `docker`, `pip` and `github-actions`, which the repository does not use. The two packages are development tools; `npm audit` now reports 0. 605 tests pass, the built plugin is identical. No release.
 - **`vite` 8.3.7, `cross-spawn` 7.1.2, `minimatch` 11.0.31** (#82): seven Dependabot alerts on development tools (49-54, 57), none in the bundle. 605 tests pass; the built `index.js` differs in one equivalent expression. No release.
 - **A `?plugin=` link offers the update of an installed plugin held back by a new version**: [opengeos/GeoLibre#4458](https://github.com/opengeos/GeoLibre/pull/4458) merged at 11:20 UTC, #4457 closed; in the release after 3.17.0. Until now such a link opened only the map, with the reason in Diagnostics. Tried with the real registry and a simulated 0.5.3: after **Update and load** the panel opens with the search of the link.
 - **GeoLibre Desktop keeps `assistant` and `engines` of a plugin in the folder**: [opengeos/GeoLibre#4415](https://github.com/opengeos/GeoLibre/pull/4415) merged on 2026-12-29 at 19:02 UTC, #4414 closed; in the release after 3.17.0. From then on an agent can turn on "RNDT catalogue (local)".
